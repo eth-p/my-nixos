@@ -5,5 +5,6 @@ inputs: {
     ./gamepads.nix
     ./graphics.nix
     ./logitech.nix
+    ./wifi.nix
   ];
 }
