@@ -92,11 +92,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1770439819,
-        "narHash": "sha256-51W/X9HjEuoNMGkVaYu9xrdTbWEgd7yAFAheCpbjJNo=",
+        "lastModified": 1798085605,
+        "narHash": "sha256-gEKA1gJXPow3Nv93ZZWKAaSzQc/vvwqndoUtwazCpJk=",
         "owner": "eth-p",
         "repo": "gamedownsights",
-        "rev": "2621af2ccbe6a5f47123700ebd4367bd5fcc81ce",
+        "rev": "29efac1303c28803ccac0b23a444568c1722d34b",
         "type": "github"
       },
       "original": {
@@ -174,9 +174,7 @@
       "inputs": {
         "flake-compat": "flake-compat_2",
         "flake-parts": "flake-parts",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
+        "nixpkgs": "nixpkgs_2"
       },
       "locked": {
         "lastModified": 1798064234,
@@ -188,6 +186,7 @@
       },
       "original": {
         "owner": "xddxdd",
+        "ref": "release",
         "repo": "nix-cachyos-kernel",
         "type": "github"
       }
@@ -224,6 +223,22 @@
       }
     },
     "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1798016396,
+        "narHash": "sha256-ubVvYkOA8bNztbMCzUeI6uQN3kcGtlVNhYcJSs8SQEE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8afdcc0a429582058cfd60abb9c5a8836a4db363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable-small",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1797460341,
         "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
@@ -269,7 +284,7 @@
         "kwin-effects-better-blur-dx": "kwin-effects-better-blur-dx",
         "lanzaboote": "lanzaboote",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_3"
       }
     },
     "rust-overlay": {
