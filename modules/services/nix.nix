@@ -34,6 +34,7 @@ in
 
     cache.devenv.enable = lib.mkEnableOption "enable devenv binary cache";
     cache.vicinae.enable = lib.mkEnableOption "enable vicinae binary cache";
+    cache.nix-cachyos-kernel.enable = lib.mkEnableOption "enable nix-cachyos-kernel binary cache";
   };
 
   config = mkMerge [
@@ -63,6 +64,15 @@ in
       };
     })
 
+    # Enable nix-cachyos-kernel binary cache.
+    (mkIf cfg.cache.nix-cachyos-kernel.enable {
+      nix.settings = {
+        extra-substituters = [ "https://cache.lantian.pub/lantian" ];
+        extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
+      };
+    })
+
+    # Enable vicinae binary cache.
     (mkIf cfg.cache.vicinae.enable {
       nix.settings = {
         extra-substituters = [ "https://vicinae.cachix.org" ];
