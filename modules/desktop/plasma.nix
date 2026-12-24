@@ -22,10 +22,6 @@ in
       default = true;
     };
 
-    kvantum = {
-      enable = lib.mkEnableOption "install kvantum theme engine";
-    };
-
     krunner = {
       vscode.enable = lib.mkEnableOption "install the VSCode plugin for krunner";
     };
@@ -77,13 +73,6 @@ in
 
     (mkIf cfg.krunner.vscode.enable {
       environment.systemPackages = with pkgs; [ vscode-runner ];
-    })
-
-    (mkIf cfg.kvantum.enable {
-      qt = {
-        enable = true;
-        platformTheme = "qt5ct";
-      };
     })
 
     (mkIf cfg.themes.vinyl {
