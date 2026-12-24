@@ -41,6 +41,8 @@ in
 
   config = mkIf cfg.enable (mkMerge [
     {
+      my-nixos.desktop.wayland.enable = true;
+
       # Install KDE Plasma.
       services.displayManager.plasma-login-manager.enable = true;
       services.desktopManager.plasma6.enable = true;

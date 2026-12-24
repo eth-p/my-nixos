@@ -15,12 +15,16 @@ let
   cfg = config.my-nixos.desktop;
 in
 {
-  imports = [ ./plasma.nix ];
+  imports = [
+    ./plasma.nix
+    ./wayland.nix
+    ./x11.nix
+  ];
 
   options.my-nixos.desktop = {
     enable = lib.mkEnableOption "use a graphical desktop environment";
 
-    environment = lib.mkOption {
+    default = lib.mkOption {
       type = lib.types.enum [ "plasma" ];
       default = "plasma";
       description = "the default desktop environment to use";
@@ -28,33 +32,12 @@ in
     };
   };
 
-  config =
-    let
-      wayland = lib.elem cfg.environment [ "plasma" ];
-    in
-    mkIf cfg.enable (mkMerge [
+  config = mkIf cfg.enable (mkMerge [
 
-      # Enable Wayland and install wayland-related packages.
-      (mkIf wayland {
-        services.displayManager.sddm.wayland.enable = true;
-        environment.systemPackages = with pkgs; [
-          wayland-utils
-          wl-clipboard
-        ];
-      })
+    # Use KDE Plasma as the default desktop environment.
+    (mkIf (cfg.default == "plasma") {
+      my-nixos.desktop.plasma.enable = true;
+    })
 
-      # Install X11-related packages.
-      (mkIf (!wayland) {
-        services.xserver.enable = true;
-        environment.systemPackages = with pkgs; [
-          xclip
-        ];
-      })
-
-      # Use KDE Plasma as the default desktop environment.
-      (mkIf (cfg.environment == "plasma") {
-        my-nixos.desktop.plasma.enable = true;
-      })
-
-    ]);
+  ]);
 }
