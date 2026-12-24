@@ -11,8 +11,7 @@
       url = "github:nix-community/lanzaboote/v1.1.0";
     };
     nix-cachyos-kernel = {
-      url = "github:xddxdd/nix-cachyos-kernel";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:xddxdd/nix-cachyos-kernel/release";
     };
     gamedownsights = {
       url = "github:eth-p/gamedownsights";

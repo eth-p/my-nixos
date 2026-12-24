@@ -41,14 +41,7 @@ in
         kernels = {
           "latest" = pkgs.linuxPackages_latest;
           "cachyos" = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
-          "cachyos-zen4" = pkgs.linuxKernel.packagesFor (
-            pkgs.cachyosKernels.linux-cachyos-latest.overrideAttrs (old: {
-              NIX_CFLAGS_COMPILE = [
-                (old.NIX_CFLAGS_COMPILE or "")
-                "-march=znver4"
-              ];
-            })
-          );
+          "cachyos-zen4" = pkgs.cachyosKernels.linuxPackages-cachyos-latest-zen4;
         };
       in
       {

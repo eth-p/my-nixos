@@ -28,7 +28,7 @@
         (inputs: {
           nixpkgs.overlays = [
             my-nixos.overlays.default
-            my-nixos.inputs.nix-cachyos-kernel.overlay
+            my-nixos.inputs.nix-cachyos-kernel.overlays.pinned
           ];
         })
       ]
