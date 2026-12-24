@@ -81,7 +81,7 @@ in
         programs.gamescope.enable = true;
         environment.systemPackages = with pkgs; [
           gamescope-wsi
-          my-nixos.inputs.gamedownsights
+          gamedownsights
         ];
 
         # Enable ntsync driver.

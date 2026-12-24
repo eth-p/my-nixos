@@ -80,6 +80,7 @@
             system = prev.stdenv.hostPlatform.system;
           in
           {
+            gamedownsights = inputs.gamedownsights.packages.${system}.gamedownsights;
             kde-kwin-effects-better-blur-dx =
               inputs.kwin-effects-better-blur-dx.packages.${system}.default;
           }
