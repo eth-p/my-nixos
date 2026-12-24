@@ -66,11 +66,9 @@ in
 
       # Install kwin-effects-forceblur for better backdrop blurring.
       {
-        environment.systemPackages =
-          if wayland then
-            [ pkgs.kde-kwin-effects-forceblur-wayland ]
-          else
-            [ pkgs.kde-kwin-effects-forceblur-x11 ];
+        environment.systemPackages = [
+          pkgs.kde-kwin-effects-better-blur-dx
+        ];
       }
 
       # Configure kwin to use Vulkan as the graphics API.

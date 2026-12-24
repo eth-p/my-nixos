@@ -67,24 +67,21 @@
           with self.overlays;
           [
             nvidia
-            externals
+            externalPackages
             packages
           ]
         );
 
         nvidia = (import ./overlays/nvidia);
         packages = (import ./overlays/packages.nix);
-        externals = (
-          prev: final:
+        externalPackages = (
+          final: prev:
           let
             system = prev.stdenv.hostPlatform.system;
           in
-          rec {
-            kde-kwin-effects-better-blur-dx-wayland =
+          {
+            kde-kwin-effects-better-blur-dx =
               inputs.kwin-effects-better-blur-dx.packages.${system}.default;
-            kde-kwin-effects-better-blur-dx-x11 = inputs.kwin-effects-better-blur-dx.packages.${system}.x11;
-            kde-kwin-effects-forceblur-wayland = kde-kwin-effects-better-blur-dx-wayland;
-            kde-kwin-effects-forceblur-x11 = kde-kwin-effects-better-blur-dx-x11;
           }
         );
       };
