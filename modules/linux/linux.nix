@@ -16,13 +16,23 @@ in
 {
   options.my-nixos.linux = {
     kernel = lib.mkOption {
-      type = lib.types.enum [
-        "latest"
-        "cachyos"
-        "cachyos-zen4"
+      type = lib.types.oneOf [
+        lib.types.attrs
+        (lib.types.enum [
+          "latest"
+          "cachyos"
+          "cachyos-zen4"
+        ])
       ];
       default = "latest";
-      description = "the Linux kernel packages";
+      description = "the Linux kernel package set to use";
+      example = lib.literalExpression ''
+        # A short name for a specific kernel.
+        "cachyos"
+
+        # A `linuxPackages` set.
+        pkgs.linuxPackages_latest
+      '';
     };
 
     quiet-consoles = lib.mkOption {
@@ -45,7 +55,7 @@ in
         };
       in
       {
-        boot.kernelPackages = kernels."${cfg.kernel}";
+        boot.kernelPackages = if lib.isString cfg.kernel then kernels."${cfg.kernel}" else cfg.kernel;
       }
     )
 
