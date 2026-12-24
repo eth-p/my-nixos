@@ -39,7 +39,9 @@ in
       type = lib.types.listOf lib.types.str;
       default = [ ];
       description = "suppress kernel messages on the specified TTYs";
-      example = ''[ "tty2" "tty3" ]'';
+      example = lib.literalExpression ''
+        [ "tty2" "tty3" ]
+      '';
     };
   };
 
@@ -72,9 +74,8 @@ in
       ];
     }
 
-    # Enable features required for unlocking volumes via TPM 2.0.
-    # Before enabling this, you must manually enroll the keys:
-    #   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+7 /dev/the-disk
+    # In some configurations, kernel messages can end up on user ttys.
+    # Create a oneshot service to suppress them on specific ttys automatically.
     (mkIf ((builtins.length cfg.quiet-consoles) > 0) {
       systemd.services.quiet-consoles = {
         description = "Suppress kernel messages on specific consoles";
