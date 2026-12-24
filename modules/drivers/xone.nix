@@ -24,9 +24,15 @@ in
 
   config = mkIf cfg.enable (mkMerge [
 
+    # Xbox One Wireless Adapter
     {
-      # Xbox One Wireless Adapter
       hardware.xone.enable = true;
+      assertions = [
+        {
+          assertion = lib.versionOlder config.boot.kernelPackages.kernel.version "7.4";
+          message = "Driver 'my-nixos.drivers.xone' requires kernel '<7.4'";
+        }
+      ];
     }
 
     # Workaround to fix the adapter not working without being
