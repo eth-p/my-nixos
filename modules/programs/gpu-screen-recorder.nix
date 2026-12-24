@@ -19,21 +19,9 @@ in
   options.my-nixos.programs.gpu-screen-recorder = {
     enable = lib.mkEnableOption "install gpu-screen-recorder";
 
-    package = lib.mkOption {
-      type = lib.types.package;
-      description = "The package for gpu-screen-recorder.";
-      default = pkgs.gpu-screen-recorder;
-    };
-
     ui = {
       enable = lib.mkEnableOption "install a UI for gpu-screen-recorder" // {
         default = true;
-      };
-
-      package = lib.mkOption {
-        type = lib.types.package;
-        description = "The UI package for gpu-screen-recorder.";
-        default = pkgs.gpu-screen-recorder-ui;
       };
 
       autostart = lib.mkOption {
@@ -49,14 +37,12 @@ in
     {
       programs.gpu-screen-recorder = {
         enable = true;
-        package = cfg.package;
       };
     }
 
     (mkIf cfg.ui.enable {
       programs.gpu-screen-recorder = {
         ui.enable = true;
-        ui.package = cfg.ui.package;
       };
     })
 
@@ -68,7 +54,7 @@ in
         description = "GPU Screen Recorder Overlay";
         serviceConfig = {
           Type = "simple";
-          ExecStart = cfg.ui.package + "/bin/" + cfg.ui.package.meta.mainProgram;
+          ExecStart = lib.getExe config.programs.gpu-screen-recorder.ui.package;
           Restart = "on-failure";
           RestartSec = 30;
         };
