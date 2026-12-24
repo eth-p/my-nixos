@@ -30,7 +30,7 @@
 
   outputs =
     { self, nixpkgs, ... }@inputs:
-    rec {
+    {
 
       # lib provides reusable library functions.
       lib = (import ./lib/nix) (
@@ -64,9 +64,15 @@
 
       # overlays provides nixpkgs overlays.
       overlays = {
-        default = prev: final: (overlays.externals prev final) // (overlays.packages prev final);
+        default = nixpkgs.lib.composeManyExtensions (
+          with self.overlays;
+          [
+            externals
+            packages
+          ]
+        );
 
-        packages = (import ./packages/overlay.nix);
+        packages = (import ./overlays/packages.nix);
         externals = (
           prev: final:
           let
