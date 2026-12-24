@@ -22,10 +22,6 @@ in
       default = true;
     };
 
-    krunner = {
-      vscode.enable = lib.mkEnableOption "install the VSCode plugin for krunner";
-    };
-
     themes = {
       vinyl = lib.mkEnableOption "install the Vinyl theme";
     };
@@ -69,10 +65,6 @@ in
         [Compositing]
         GraphicsApi=Vulkan
       '';
-    })
-
-    (mkIf cfg.krunner.vscode.enable {
-      environment.systemPackages = with pkgs; [ vscode-runner ];
     })
 
     (mkIf cfg.themes.vinyl {
