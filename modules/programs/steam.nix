@@ -51,18 +51,16 @@ in
         extraPkgs =
           pkgs':
           builtins.foldl' (acc: elem: acc ++ elem) [ ] (
-            builtins.map (ep: ep.packages pkgs') (builtins.filter (ep: ep.enable) extraPkgsOptions)
+            map (ep: ep.packages pkgs') (builtins.filter (ep: ep.enable) extraPkgsOptions)
           );
       in
       {
-        nixpkgs.config.allowUnfreePredicate =
-          pkg:
-          builtins.elem (lib.getName pkg) [
-            "steam"
-            "steam-original"
-            "steam-unwrapped"
-            "steam-run"
-          ];
+        nixpkgs.config.allowUnfreePackages = [
+          "steam"
+          "steam-original"
+          "steam-unwrapped"
+          "steam-run"
+        ];
 
         programs.steam = {
           enable = true;
