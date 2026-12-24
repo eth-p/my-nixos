@@ -12,14 +12,26 @@
 let
   inherit (lib) mkIf mkMerge mkDefault;
   cfg = config.my-nixos.drivers.nvidia;
+  nvidiaDrivers = pkgs.linuxNvidiaPackagesFor config.boot.kernelPackages;
 in
 {
 
   options.my-nixos.drivers.nvidia = {
     enable = lib.mkEnableOption "install NVIDIA drivers";
     package = lib.mkOption {
-      default = (import ../patches/linux-nvidia-620.nix inputs);
+      type = lib.types.oneOf [
+        lib.types.str
+        lib.types.package
+      ];
+      default = "nvidia_620";
       description = "the NVIDIA kernel packages";
+      example = lib.literalExpression ''
+        # A pinned Nvidia driver from the my-nixos overlay.
+        "nvidia_615"
+
+        # An instantiated package.
+        config.boot.kernelPackages.nvidiaPackages.production
+      '';
     };
 
     useOpenKernelDrivers = lib.mkEnableOption "use open-source kernel drivers";
@@ -36,7 +48,7 @@ in
         modesetting.enable = true;
         nvidiaSettings = true;
 
-        package = cfg.package;
+        package = if lib.isString cfg.package then nvidiaDrivers.${cfg.package} else cfg.package;
       };
 
       # Workaround:

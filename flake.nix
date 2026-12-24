@@ -67,11 +67,13 @@
         default = nixpkgs.lib.composeManyExtensions (
           with self.overlays;
           [
+            nvidia
             externals
             packages
           ]
         );
 
+        nvidia = (import ./overlays/nvidia);
         packages = (import ./overlays/packages.nix);
         externals = (
           prev: final:
