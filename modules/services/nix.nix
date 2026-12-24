@@ -35,6 +35,7 @@ in
     cache.devenv.enable = lib.mkEnableOption "enable devenv binary cache";
     cache.vicinae.enable = lib.mkEnableOption "enable vicinae binary cache";
     cache.nix-cachyos-kernel.enable = lib.mkEnableOption "enable nix-cachyos-kernel binary cache";
+    cache.nixos-cuda.enable = lib.mkEnableOption "enable nixos-cuda binary cache";
   };
 
   config = mkMerge [
@@ -69,6 +70,15 @@ in
       nix.settings = {
         extra-substituters = [ "https://cache.lantian.pub/lantian" ];
         extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
+      };
+    })
+
+    # Enable nixos-cuda binary cache.
+    # https://wiki.nixos.org/wiki/CUDA#NixOS_CUDA_cache
+    (mkIf cfg.cache.nixos-cuda.enable {
+      nix.settings = {
+        extra-substituters = [ "https://cache.nixos-cuda.org" ];
+        extra-trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
       };
     })
 
