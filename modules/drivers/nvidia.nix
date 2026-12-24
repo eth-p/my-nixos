@@ -41,7 +41,11 @@ in
 
     # Enable NVIDIA GPU drivers.
     {
-      nixpkgs.config.allowUnfree = true;
+      nixpkgs.config.allowUnfreePackages = [
+        "nvidia-x11"
+        "nvidia-settings"
+      ];
+
       hardware.nvidia = {
         open = cfg.useOpenKernelDrivers;
 
@@ -50,11 +54,10 @@ in
 
         package = if lib.isString cfg.package then nvidiaDrivers.${cfg.package} else cfg.package;
       };
-    }
 
-    (mkIf config.services.xserver.enable {
+      # Required, even if not using X11.
       services.xserver.videoDrivers = [ "nvidia" ];
-    })
+    }
 
     # Allow Plymouth to take over ASAP.
     (mkIf (!config.my-nixos.boot.verbose) {

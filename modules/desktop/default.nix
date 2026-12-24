@@ -12,7 +12,6 @@
 }:
 let
   inherit (lib) mkIf mkMerge mkDefault;
-  inherit (my-nixos.lib) desktops;
   cfg = config.my-nixos.desktop;
 in
 {
@@ -22,23 +21,18 @@ in
     enable = lib.mkEnableOption "use a graphical desktop environment";
 
     environment = lib.mkOption {
-      type = lib.types.nullOr (lib.types.enum (builtins.attrNames desktops.environments));
-      default = null;
-      description = "the desktop environment to use";
+      type = lib.types.enum [ "plasma" ];
+      default = "plasma";
+      description = "the default desktop environment to use";
+      example = "plasma";
     };
   };
 
   config =
     let
-      de = desktops.environmentByName cfg.environment;
-      wayland = desktops.usesWayland de;
+      wayland = lib.elem cfg.environment [ "plasma" ];
     in
     mkIf cfg.enable (mkMerge [
-
-      {
-        # Enable X11.
-        services.xserver.enable = true;
-      }
 
       # Enable Wayland and install wayland-related packages.
       (mkIf wayland {
@@ -51,13 +45,14 @@ in
 
       # Install X11-related packages.
       (mkIf (!wayland) {
+        services.xserver.enable = true;
         environment.systemPackages = with pkgs; [
           xclip
         ];
       })
 
       # Use KDE Plasma as the default desktop environment.
-      (mkIf (desktops.isPlasma de) {
+      (mkIf (cfg.environment == "plasma") {
         my-nixos.desktop.plasma.enable = true;
       })
 

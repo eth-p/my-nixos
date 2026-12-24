@@ -9,10 +9,9 @@
   pkgs,
   my-nixos,
   ...
-}@inputs:
+}:
 let
   inherit (lib) mkIf mkMerge;
-  inherit (my-nixos.lib) desktops;
   cfg = config.my-nixos.desktop.plasma;
 in
 {
@@ -40,66 +39,60 @@ in
     };
   };
 
-  config =
-    let
-      de = desktops.environmentByName config.my-nixos.desktop.environment;
-      wayland = desktops.usesWayland de;
-    in
-    mkIf cfg.enable (mkMerge [
+  config = mkIf cfg.enable (mkMerge [
+    {
+      # Install KDE Plasma.
+      services.displayManager.plasma-login-manager.enable = true;
+      services.desktopManager.plasma6.enable = true;
 
-      {
-        # Install KDE Plasma.
-        services.displayManager.plasma-login-manager.enable = true;
-        services.desktopManager.plasma6.enable = true;
+      # Install extra packages.
+      environment.systemPackages = with pkgs; [
+        kdePackages.discover
+        kdePackages.filelight
+        pinentry-qt
 
-        # Install extra packages.
-        environment.systemPackages = with pkgs; [
-          kdePackages.discover
-          kdePackages.filelight
-          pinentry-qt
+        vulkan-hdr-layer-kwin6
+      ];
 
-          vulkan-hdr-layer-kwin6
-        ];
+      programs.partition-manager.enable = true;
+    }
 
-        programs.partition-manager.enable = true;
-      }
+    # Install kwin-effects-forceblur for better backdrop blurring.
+    {
+      environment.systemPackages = [
+        pkgs.kde-kwin-effects-better-blur-dx
+      ];
+    }
 
-      # Install kwin-effects-forceblur for better backdrop blurring.
-      {
-        environment.systemPackages = [
-          pkgs.kde-kwin-effects-better-blur-dx
-        ];
-      }
+    # Configure kwin to use Vulkan as the graphics API.
+    # This may fix an issue with random white lines on Nvidia cards.
+    (mkIf cfg.useVulkan {
+      environment.etc."xdg/kwinrc".text = ''
+        [Compositing]
+        GraphicsApi=Vulkan
+      '';
+    })
 
-      # Configure kwin to use Vulkan as the graphics API.
-      # This may fix an issue with random white lines on Nvidia cards.
-      (mkIf cfg.useVulkan {
-        environment.etc."xdg/kwinrc".text = ''
-          [Compositing]
-          GraphicsApi=Vulkan
-        '';
-      })
+    (mkIf cfg.krunner.vscode.enable {
+      environment.systemPackages = with pkgs; [ vscode-runner ];
+    })
 
-      (mkIf cfg.krunner.vscode.enable {
-        environment.systemPackages = with pkgs; [ vscode-runner ];
-      })
+    (mkIf cfg.kvantum.enable {
+      qt = {
+        enable = true;
+        platformTheme = "qt5ct";
+      };
+    })
 
-      (mkIf cfg.kvantum.enable {
-        qt = {
-          enable = true;
-          platformTheme = "qt5ct";
-        };
-      })
+    (mkIf cfg.themes.vinyl {
+      environment.systemPackages = [
+        pkgs.vinyl-theme
+      ];
+    })
 
-      (mkIf cfg.themes.vinyl {
-        environment.systemPackages = [
-          pkgs.vinyl-theme
-        ];
-      })
+    (mkIf cfg.kdeconnect.enable {
+      programs.kdeconnect.enable = true;
+    })
 
-      (mkIf cfg.kdeconnect.enable {
-        programs.kdeconnect.enable = true;
-      })
-
-    ]);
+  ]);
 }
