@@ -1,4 +1,4 @@
-# my-nixos | Copyright (C) 2025 eth-p
+# my-nixos | Copyright (C) 2025-2026 eth-p
 # Repository: https://github.com/eth-p/my-nixos
 #
 # gpu-screen-recorder configuration.
@@ -47,34 +47,17 @@ in
   config = lib.mkIf cfg.enable (mkMerge [
 
     {
-      security.wrappers = {
-        "gsr-kms-server" = {
-          owner = "root";
-          group = "root";
-          capabilities = "cap_sys_admin+ep";
-          source = lib.getExe' cfg.package "gsr-kms-server";
-        };
+      programs.gpu-screen-recorder = {
+        enable = true;
+        package = cfg.package;
       };
-
-      environment.systemPackages = [
-        cfg.package
-      ];
     }
 
     (mkIf cfg.ui.enable {
-      security.wrappers = {
-        "gsr-global-hotkeys" = {
-          owner = "root";
-          group = "root";
-          capabilities = "cap_setuid+ep";
-          source = lib.getExe' cfg.ui.package "gsr-global-hotkeys";
-        };
+      programs.gpu-screen-recorder = {
+        ui.enable = true;
+        ui.package = cfg.ui.package;
       };
-
-      environment.systemPackages = with pkgs; [
-        cfg.ui.package
-        pkgs.gpu-screen-recorder-notification
-      ];
     })
 
     # Add systemd user service for starting gpu-screen-recorder on login.

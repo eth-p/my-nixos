@@ -7,8 +7,5 @@
   callPackage,
 }:
 {
-  gpu-screen-recorder = callPackage ./gpu-screen-recorder/package.nix { };
-  gpu-screen-recorder-ui = callPackage ./gpu-screen-recorder-ui/package.nix { };
-  gpu-screen-recorder-notification = callPackage ./gpu-screen-recorder-notification/package.nix { };
   vinyl-theme = callPackage ./vinyl-theme/package.nix { };
 }
