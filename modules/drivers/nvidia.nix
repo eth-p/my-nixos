@@ -23,7 +23,7 @@ in
         lib.types.str
         lib.types.package
       ];
-      default = "nvidia_620";
+      default = config.boot.kernelPackages.nvidiaPackages.latest;
       description = "the NVIDIA kernel packages";
       example = lib.literalExpression ''
         # A pinned Nvidia driver from the my-nixos overlay.
