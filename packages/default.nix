@@ -8,4 +8,5 @@
 }:
 {
   vinyl-theme = callPackage ./vinyl-theme/package.nix { };
+  ethp-nixos-expire-generations = callPackage ./ethp-nixos-expire-generations/package.nix { };
 }
