@@ -43,3 +43,9 @@ command = "nixfmt"
 options = []
 excludes = []
 includes = ["*.nix"]
+
+[formatter.ruff]
+command = "ruff"
+options = ["format"]
+excludes = []
+includes = ["*.py"]

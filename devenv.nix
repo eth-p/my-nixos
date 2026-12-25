@@ -26,6 +26,7 @@
         pkgs.treefmt
         pkgs.shfmt
         pkgs.nixfmt
+        pkgs.ruff
       ];
 
       # https://devenv.sh/tasks/
