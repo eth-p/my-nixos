@@ -17,6 +17,7 @@ in
 {
   imports = [
     ./plasma.nix
+    ./themes.nix
     ./wayland.nix
     ./x11.nix
   ];
