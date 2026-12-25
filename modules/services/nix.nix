@@ -1,4 +1,4 @@
-# my-nixos | Copyright (C) 2025 eth-p
+# my-nixos | Copyright (C) 2025-2026 eth-p
 # Repository: https://github.com/eth-p/my-nixos
 #
 # Nix package manager configuration.
@@ -8,7 +8,7 @@
   lib,
   pkgs,
   ...
-}@inputs:
+}:
 let
   inherit (lib) mkIf mkMerge;
   cfg = config.my-nixos.services.nix;
@@ -30,6 +30,58 @@ in
       type = lib.types.listOf lib.types.str;
       description = "trusted users";
       default = [ ];
+    };
+
+    garbage-collector = {
+      mode = lib.mkOption {
+        type = lib.types.enum [
+          "none"
+          "by-version"
+        ];
+        default = "none";
+        description = ''
+          Garbage collection mode.
+
+          Setting "by-version" will keep a configurable number of generations
+          based on the kernel version.
+        '';
+      };
+
+      schedule = lib.mkOption {
+        type = lib.types.singleLineStr;
+        default = "weekly";
+        description = ''
+          How often to run the garbage collector.
+          Uses systemd timer `OnCalendar` syntax.
+        '';
+      };
+
+      by-version = {
+        stale-threshold = lib.mkOption {
+          type = lib.types.int;
+          default = 2;
+          description = ''
+            The threshold between what is considered a fresh and a stale
+            version. A version is "stale" if it outside the last `n`
+            minor versions found.
+
+            For example: if the latest version is `7.4` and there are
+            generations for `7.2` and `7.1`, when the threshold is set to `2`,
+            the versions `7.4` and `7.2` will be fresh while `7.1` will be
+            stale.
+          '';
+        };
+        fresh-generations-kept = lib.mkOption {
+          type = lib.types.int;
+          default = 5;
+          description = "How many generations for each fresh version are kept.";
+        };
+        stale-generations-kept = lib.mkOption {
+          type = lib.types.int;
+          default = 1;
+          description = "How many generations for each stale version are kept.";
+        };
+      };
     };
 
     cache.devenv.enable = lib.mkEnableOption "enable devenv binary cache";
@@ -87,6 +139,32 @@ in
       nix.settings = {
         extra-substituters = [ "https://vicinae.cachix.org" ];
         extra-trusted-public-keys = [ "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=" ];
+      };
+    })
+
+    # Enable garbage collector.
+    (mkIf (cfg.garbage-collector.mode == "by-version") {
+      systemd.services.ethp-nixos-garbage-collector = {
+        description = "Prune old NixOS generations";
+        path = [ pkgs.ethp-nixos-expire-generations ];
+        script = ''
+          ethp-nixos-expire-generations \
+            --stale-threshold=${lib.escapeShellArg cfg.garbage-collector.by-version.stale-threshold} \
+            --stale-generations-kept=${lib.escapeShellArg cfg.garbage-collector.by-version.stale-generations-kept} \
+            --fresh-generations-kept=${lib.escapeShellArg cfg.garbage-collector.by-version.fresh-generations-kept}
+          /run/current-system/sw/bin/nix-collect-garbage
+        '';
+        serviceConfig = {
+          Type = "oneshot";
+        };
+      };
+
+      systemd.timers.ethp-nixos-garbage-collector = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = cfg.garbage-collector.schedule;
+          Unit = "ethp-nixos-garbage-collector.service";
+        };
       };
     })
 
