@@ -16,7 +16,7 @@ let
 in
 {
   imports = [
-    ./plasma.nix
+    ./plasma
     ./themes.nix
     ./wayland.nix
     ./x11.nix
