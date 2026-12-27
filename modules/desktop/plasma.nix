@@ -29,6 +29,10 @@ in
     kdeconnect = {
       enable = lib.mkEnableOption "install KDE Connect";
     };
+
+    extensions = {
+      lights-out = lib.mkEnableOption "install the lights-out kwin script";
+    };
   };
 
   config = mkIf cfg.enable (mkMerge [
@@ -75,6 +79,12 @@ in
 
     (mkIf cfg.kdeconnect.enable {
       programs.kdeconnect.enable = true;
+    })
+
+    (mkIf cfg.extensions.lights-out {
+      environment.systemPackages = [
+        pkgs.kwin-script-lights-out
+      ];
     })
 
   ]);
