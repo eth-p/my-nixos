@@ -9,4 +9,5 @@
 {
   vinyl-theme = callPackage ./vinyl-theme/package.nix { };
   ethp-nixos-expire-generations = callPackage ./ethp-nixos-expire-generations/package.nix { };
+  kwin-script-lights-out = callPackage ./kwin-script-lights-out/package.nix { };
 }
