@@ -32,6 +32,9 @@ in
 
     extensions = {
       lights-out = lib.mkEnableOption "install the lights-out kwin script";
+      better-blur-dx = lib.mkEnableOption "install Better Blur DX kwin effect" // {
+        default = true;
+      };
     };
   };
 
@@ -55,12 +58,13 @@ in
       programs.partition-manager.enable = true;
     }
 
-    # Install kwin-effects-forceblur for better backdrop blurring.
-    {
+    # Install Better Blur DX for better backdrop blurring.
+    # https://github.com/xarblu/kwin-effects-better-blur-dx
+    (mkIf cfg.extensions.better-blur-dx {
       environment.systemPackages = [
         pkgs.kde-kwin-effects-better-blur-dx
       ];
-    }
+    })
 
     # Configure kwin to use Vulkan as the graphics API.
     # This may fix an issue with random white lines on Nvidia cards.
