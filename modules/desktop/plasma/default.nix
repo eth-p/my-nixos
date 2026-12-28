@@ -30,10 +30,6 @@ in
       vinyl = lib.mkEnableOption "install the Vinyl theme";
     };
 
-    kdeconnect = {
-      enable = lib.mkEnableOption "install KDE Connect";
-    };
-
     extensions = {
       lights-out = lib.mkEnableOption "install the lights-out kwin script";
       better-blur-dx = lib.mkEnableOption "install Better Blur DX kwin effect" // {
@@ -83,10 +79,6 @@ in
       environment.systemPackages = [
         pkgs.vinyl-theme
       ];
-    })
-
-    (mkIf cfg.kdeconnect.enable {
-      programs.kdeconnect.enable = true;
     })
 
     (mkIf cfg.extensions.lights-out {

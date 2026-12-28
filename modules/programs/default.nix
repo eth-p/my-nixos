@@ -3,6 +3,7 @@ inputs: {
     ./bottles.nix
     ./discord.nix
     ./gpu-screen-recorder.nix
+    ./kde-connect.nix
     ./obs-studio.nix
     ./retrodeck.nix
     ./rustdesk.nix
