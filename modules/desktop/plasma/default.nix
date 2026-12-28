@@ -15,6 +15,10 @@ let
   cfg = config.my-nixos.desktop.plasma;
 in
 {
+  imports = [
+    ./settings.nix
+  ];
+
   options.my-nixos.desktop.plasma = {
     enable = lib.mkEnableOption "install KDE Plasma desktop environment";
 
