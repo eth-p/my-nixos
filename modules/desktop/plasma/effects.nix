@@ -21,6 +21,11 @@ in
       enable = lib.mkEnableOption "install better-blur-dx kwin effect" // {
         default = true;
       };
+
+      windowClasses = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        description = "Window classes to apply backdrop blur to.";
+      };
     };
   };
 
@@ -35,6 +40,9 @@ in
 
       my-nixos.desktop.plasma.settings.configFile = {
         kwinrc.Plugins.better_blur_dxEnabled = lib.mkDefault true;
+        kwinrc.Effect-better-blur-dx.WindowClasses = lib.mkIf (cfg.blur.windowClasses != [ ]) (
+          lib.mkDefault (lib.strings.concatStringsSep "\n" cfg.blur.windowClasses)
+        );
       };
     })
 
