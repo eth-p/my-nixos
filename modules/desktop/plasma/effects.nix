@@ -32,6 +32,10 @@ in
       environment.systemPackages = [
         pkgs.kde-kwin-effects-better-blur-dx
       ];
+
+      my-nixos.desktop.plasma.settings.configFile = {
+        kwinrc.Plugins.better_blur_dxEnabled = lib.mkDefault true;
+      };
     })
 
   ]);
