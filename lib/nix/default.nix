@@ -14,6 +14,5 @@ in
 
   gpus = (import ./gpus.nix) inputs;
   nixos = (import ./nixos.nix) inputs;
-  webwrap = (import ./webwrap.nix) inputs;
   codegen-module = (import ./types/codegen-module.nix) inputs;
 }
