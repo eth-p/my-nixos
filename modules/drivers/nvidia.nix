@@ -1,4 +1,4 @@
-# my-nixos | Copyright (C) 2025 eth-p
+# my-nixos | Copyright (C) 2025-2026 eth-p
 # Repository: https://github.com/eth-p/my-nixos
 #
 # Drivers for NVIDIA GPUs.
@@ -8,9 +8,8 @@
   lib,
   pkgs,
   ...
-}@inputs:
+}:
 let
-  inherit (lib) mkIf mkMerge mkDefault;
   cfg = config.my-nixos.drivers.nvidia;
   nvidiaDrivers = pkgs.linuxNvidiaPackagesFor config.boot.kernelPackages;
 in
@@ -34,40 +33,44 @@ in
       '';
     };
 
-    useOpenKernelDrivers = lib.mkEnableOption "use open-source kernel drivers";
+    useOpenKernelDrivers = lib.mkEnableOption "use open-source kernel drivers" // {
+      default = true;
+    };
   };
 
-  config = mkIf cfg.enable (mkMerge [
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
 
-    # Enable NVIDIA GPU drivers.
-    {
-      nixpkgs.config.allowUnfreePackages = [
-        "nvidia-x11"
-        "nvidia-settings"
-      ];
+      # Enable NVIDIA GPU drivers.
+      {
+        nixpkgs.config.allowUnfreePackages = [
+          "nvidia-x11"
+          "nvidia-settings"
+        ];
 
-      hardware.nvidia = {
-        open = cfg.useOpenKernelDrivers;
+        hardware.nvidia = {
+          open = cfg.useOpenKernelDrivers;
 
-        modesetting.enable = true;
-        nvidiaSettings = true;
+          modesetting.enable = true;
+          nvidiaSettings = true;
 
-        package = if lib.isString cfg.package then nvidiaDrivers.${cfg.package} else cfg.package;
-      };
+          package = if lib.isString cfg.package then nvidiaDrivers.${cfg.package} else cfg.package;
+        };
 
-      # Required, even if not using X11.
-      services.xserver.videoDrivers = [ "nvidia" ];
-    }
+        # Required, even if not using X11.
+        services.xserver.videoDrivers = [ "nvidia" ];
+      }
 
-    # Allow Plymouth to take over ASAP.
-    (mkIf (!config.my-nixos.boot.verbose) {
-      boot.initrd.availableKernelModules = [
-        "nvidia"
-        "nvidia_drm"
-        "nvidia_uvm"
-        "nvidia_modeset"
-      ];
-    })
+      # Allow Plymouth to take over ASAP.
+      (lib.mkIf (!config.my-nixos.boot.verbose) {
+        boot.initrd.availableKernelModules = [
+          "nvidia"
+          "nvidia_drm"
+          "nvidia_uvm"
+          "nvidia_modeset"
+        ];
+      })
 
-  ]);
+    ]
+  );
 }

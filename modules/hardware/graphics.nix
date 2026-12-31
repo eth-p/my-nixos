@@ -1,4 +1,4 @@
-# my-nixos | Copyright (C) 2025 eth-p
+# my-nixos | Copyright (C) 2025-2026 eth-p
 # Repository: https://github.com/eth-p/my-nixos
 #
 # Graphics hardware configuration.
@@ -6,29 +6,21 @@
 {
   config,
   lib,
-  my-nixos,
   ...
 }:
 let
-  inherit (lib) mkIf mkMerge;
-  inherit (my-nixos) gpus;
   cfg = config.my-nixos.hardware.graphics;
 in
 {
   options.my-nixos.hardware.graphics = {
     enable = lib.mkEnableOption "enable graphics stack";
-    card = lib.mkOption {
-      type = lib.types.nullOr (lib.types.enum (builtins.attrNames gpus.cards));
-      default = null;
-      description = "the main graphics card installed in the system";
-    };
+
+    vendor.nvidia = lib.mkEnableOption "enable NVIDIA GPU support";
+    vendor.amd = lib.mkEnableOption "enable AMD GPU support";
   };
 
-  config =
-    let
-      primaryGPU = gpus.cardByName cfg.card;
-    in
-    mkIf cfg.enable (mkMerge [
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
 
       # Enable graphics support.
       {
@@ -36,12 +28,13 @@ in
       }
 
       # Enable NVIDIA drivers.
-      (mkIf (gpus.isNvidia primaryGPU) {
+      (lib.mkIf (cfg.vendor.nvidia) {
         my-nixos.drivers.nvidia = {
           enable = true;
-          useOpenKernelDrivers = primaryGPU.drivers.nvidia-open;
+          useOpenKernelDrivers = true;
         };
       })
 
-    ]);
+    ]
+  );
 }

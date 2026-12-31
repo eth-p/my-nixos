@@ -3,7 +3,7 @@
 #
 # Custom library functions for the NixOS modules in this repo.
 # ==============================================================================
-{ lib, self-flake, ... }@inputs:
+{ lib, self-flake, ... }:
 lib.makeExtensible (
   self-lib:
   let
@@ -31,6 +31,5 @@ lib.makeExtensible (
       mkNixSystem
       ;
 
-    gpus = (import ./gpus.nix) inputs;
   }
 )
