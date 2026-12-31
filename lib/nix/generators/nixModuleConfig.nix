@@ -125,5 +125,5 @@ in
     {
       indent,
     }:
-    val: toNix indent val;
+    val: toNix indent (if lib.isList val then lib.mkMerge val else val);
 }
