@@ -98,11 +98,7 @@
         my-nixos = {
           imports = (import ./modules);
           _module.args = {
-            my-nixos = self.lib.extend (
-              final: prev: {
-                inputs = self.inputs;
-              }
-            );
+            my-nixos = self.lib;
           };
         };
       };

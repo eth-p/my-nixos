@@ -31,5 +31,12 @@ lib.makeExtensible (
       mkNixSystem
       ;
 
+    # External.
+    external = {
+      inherit (self-flake.inputs)
+        home-manager
+        plasma-manager
+        ;
+    };
   }
 )

@@ -19,8 +19,8 @@
 }:
 let
   inherit (lib) mkIf mkMerge;
-  home-manager = my-nixos.inputs.plasma-manager.inputs.home-manager;
-  plasma-manager = my-nixos.inputs.plasma-manager;
+  home-manager = my-nixos.external.plasma-manager.inputs.home-manager;
+  plasma-manager = my-nixos.external.plasma-manager;
   cfg = config.my-nixos.desktop.plasma.settings;
 
   # outputCfg is the settings config, but wrapped to be rooted under
