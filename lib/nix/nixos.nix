@@ -1,44 +1,49 @@
-# my-nixos | Copyright (C) 2025 eth-p
+# my-nixos | Copyright (C) 2025-2026 eth-p
 # Repository: https://github.com/eth-p/my-nixos
 #
-# Helpers for creating a NixOS system flake using my-nixos.
+# Function to create a NixOS system with all the necessary overlays and NixOS
+# modules included.
 # ==============================================================================
-{ my-nixos, nixpkgs, ... }@inputs:
 {
-
-  # mkNixSystem provides a way to create a NixOS system
-  # without having to set up all the manual boilerplate.
-  mkNixSystem =
+  lib,
+  self-flake,
+  ...
+}:
+let
+  # mkNixSystemWithInputs creates a `mkNixSystem` function, which sets up a
+  # `nixpkgs.lib.nixosSystem` with the necessary modules and overlays
+  # already included.
+  mkNixSystemWithInputs =
+    {
+      my-nixos ? self-flake,
+      artcraft ? my-nixos.inputs.artcraft,
+      nix-cachyos-kernel ? my-nixos.inputs.nix-cachyos-kernel,
+      lanzaboote ? my-nixos.inputs.lanzaboote,
+    }:
     {
       hostname,
       stateVersion,
       modules,
     }:
-    nixpkgs.lib.nixosSystem {
-      modules = [
-        inputs.lanzaboote.nixosModules.lanzaboote
-        inputs.artcraft.nixosModules.default
-        my-nixos.nixosModules.my-nixos
-
+    lib.nixosSystem {
+      modules = modules ++ [
         {
           networking.hostName = hostname;
           system.stateVersion = stateVersion;
-        }
 
-        (inputs: {
           nixpkgs.overlays = [
             my-nixos.overlays.default
-            my-nixos.inputs.nix-cachyos-kernel.overlays.pinned
+            nix-cachyos-kernel.overlays.pinned
           ];
-        })
-      ]
-      ++ modules;
+        }
 
-      specialArgs = {
-        my-nixos = my-nixos // {
-          inherit inputs;
-        };
-      };
+        my-nixos.nixosModules.my-nixos
+        lanzaboote.nixosModules.lanzaboote
+        artcraft.nixosModules.default
+      ];
     };
-
+in
+{
+  inherit mkNixSystemWithInputs;
+  mkNixSystem = mkNixSystemWithInputs { };
 }

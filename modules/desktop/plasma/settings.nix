@@ -13,8 +13,8 @@
 {
   config,
   lib,
-  pkgs,
   my-nixos,
+  pkgs,
   ...
 }:
 let
@@ -31,7 +31,7 @@ let
     in
     if (cfg._type or null) == "merge" then map wrap cfg.contents else wrap cfg;
 
-  settingsType = my-nixos.lib.types.nixModuleConfigWith {
+  settingsType = my-nixos.types.nixModuleConfigWith {
     moduleArgs = {
       inherit lib;
       inherit config;
@@ -109,7 +109,7 @@ let
           };
 
           homeManagerModules.generated = { lib, ... }: {
-            config = ${settingsType.toNix { indent = "        "; } outputCfg};
+            config = ${my-nixos.generators.nixModuleConfig { indent = "        "; } outputCfg};
           };
         };
     }

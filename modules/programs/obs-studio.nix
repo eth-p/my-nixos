@@ -1,4 +1,4 @@
-# my-nixos | Copyright (C) 2025 eth-p
+# my-nixos | Copyright (C) 2025-2026 eth-p
 # Repository: https://github.com/eth-p/my-nixos
 #
 # OBS Studio configuration.
@@ -15,7 +15,7 @@
 let
   inherit (lib) mkIf mkMerge mkDefault;
   inherit (lib.strings) escapeShellArg;
-  inherit (my-nixos.lib.gpus) cardByName isNvidia isAMD;
+  inherit (my-nixos.gpus) cardByName isNvidia isAMD;
   cfg = config.my-nixos.programs.obs-studio;
   graphicsCfg = config.my-nixos.hardware.graphics;
 in

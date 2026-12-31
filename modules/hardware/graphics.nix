@@ -11,7 +11,7 @@
 }:
 let
   inherit (lib) mkIf mkMerge;
-  inherit (my-nixos.lib) gpus;
+  inherit (my-nixos) gpus;
   cfg = config.my-nixos.hardware.graphics;
 in
 {

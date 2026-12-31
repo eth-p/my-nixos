@@ -37,17 +37,14 @@
   };
 
   outputs =
-    { self, nixpkgs, ... }@inputs:
+    { self, nixpkgs, ... }:
     {
 
       # lib provides reusable library functions.
-      lib = (import ./lib/nix) (
-        {
-          lib = nixpkgs.lib;
-          my-nixos = self;
-        }
-        // inputs
-      );
+      lib = (import ./lib/nix) {
+        inherit (nixpkgs) lib;
+        self-flake = self;
+      };
 
       # packages evaluates ./packages/overlay.nix, returning a package
       # derivation for each of the overlayed packages.
@@ -89,9 +86,9 @@
             system = prev.stdenv.hostPlatform.system;
           in
           {
-            gamedownsights = inputs.gamedownsights.packages.${system}.gamedownsights;
+            gamedownsights = self.inputs.gamedownsights.packages.${system}.gamedownsights;
             kde-kwin-effects-better-blur-dx =
-              inputs.kwin-effects-better-blur-dx.packages.${system}.default;
+              self.inputs.kwin-effects-better-blur-dx.packages.${system}.default;
           }
         );
       };
@@ -100,6 +97,13 @@
       nixosModules = {
         my-nixos = {
           imports = (import ./modules);
+          _module.args = {
+            my-nixos = self.lib.extend (
+              final: prev: {
+                inputs = self.inputs;
+              }
+            );
+          };
         };
       };
     };

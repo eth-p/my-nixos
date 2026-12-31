@@ -1,18 +1,36 @@
 # my-nixos | Copyright (C) 2025-2026 eth-p
 # Repository: https://github.com/eth-p/my-nixos
 #
-# This references all nix files this directory.
+# Custom library functions for the NixOS modules in this repo.
 # ==============================================================================
-{ ... }@inputs:
-let
-  nixModuleConfig = import ./types/nix-module-config.nix inputs;
-in
-{
-  types = {
-    nixModuleConfigWith = nixModuleConfig.mkType;
-  };
+{ lib, self-flake, ... }@inputs:
+lib.makeExtensible (
+  self-lib:
+  let
+    callLibs =
+      file:
+      import file {
+        inherit
+          self-flake
+          self-lib
+          lib
+          ;
+      };
+  in
+  {
+    inherit callLibs;
 
-  gpus = (import ./gpus.nix) inputs;
-  nixos = (import ./nixos.nix) inputs;
-  codegen-module = (import ./types/codegen-module.nix) inputs;
-}
+    # Types.
+    types = callLibs ./types;
+    generators = callLibs ./generators;
+
+    # Helpers.
+    nixos = callLibs ./nixos.nix;
+    inherit (self-lib.nixos)
+      mkNixSystemWithInputs
+      mkNixSystem
+      ;
+
+    gpus = (import ./gpus.nix) inputs;
+  }
+)
